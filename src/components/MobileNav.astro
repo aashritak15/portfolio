@@ -1,0 +1,26 @@
+---
+import { site } from '../data/site';
+---
+
+<!-- Mobile: sticky tab bar under the header. Shares data-nav-link with SideNav for active state. -->
+<nav aria-label="Sections" class="sticky top-14 z-30 border-b border-rule bg-bg lg:hidden">
+  <ul class="flex gap-6 overflow-x-auto px-4 text-sm sm:px-8">
+    {
+      site.sections.map((section) => (
+        <li>
+          <a
+            href={`#${section.id}`}
+            data-nav-link={section.id}
+            class="group flex items-center gap-1.5 py-3 whitespace-nowrap text-muted hover:text-fg aria-[current=true]:text-fg"
+          >
+            <span
+              aria-hidden="true"
+              class="size-1.5 rounded-full bg-current opacity-0 group-aria-[current=true]:opacity-100"
+            />
+            {section.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

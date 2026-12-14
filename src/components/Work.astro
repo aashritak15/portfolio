@@ -1,0 +1,36 @@
+---
+import { getCollection } from 'astro:content';
+import Section from './Section.astro';
+import WorkItem from './WorkItem.astro';
+
+const entries = (await getCollection('work')).sort((a, b) => {
+  const ao = a.data.order ?? Number.POSITIVE_INFINITY;
+  const bo = b.data.order ?? Number.POSITIVE_INFINITY;
+  return ao - bo || b.data.year - a.data.year;
+});
+const hasPreviews = entries.some((entry) => entry.data.image);
+---
+
+<Section id="work" title="Work">
+  <ul data-work-list>
+    {entries.map((entry) => <WorkItem entry={entry} />)}
+  </ul>
+</Section>
+
+{
+  hasPreviews && (
+    <div data-work-preview aria-hidden="true" class="pointer-events-none fixed top-0 left-0 z-50">
+      <div class="work-preview-card w-60 overflow-hidden rounded-md shadow-lg">
+        <img alt="" width="240" decoding="async" class="block h-auto w-full" />
+      </div>
+    </div>
+  )
+}
+
+<script>
+  import { initHoverPreview } from '../scripts/hover-preview';
+
+  const list = document.querySelector<HTMLElement>('[data-work-list]');
+  const preview = document.querySelector<HTMLElement>('[data-work-preview]');
+  if (list && preview) initHoverPreview(list, preview);
+</script>

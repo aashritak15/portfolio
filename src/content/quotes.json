@@ -1,0 +1,13 @@
+[
+  {
+    "id": "todo-1",
+    "text": "TODO: A quote you love.",
+    "author": "TODO: Author"
+  },
+  {
+    "id": "todo-2",
+    "text": "TODO: Another quote you love.",
+    "author": "TODO: Author",
+    "source": "TODO: optional book, talk, or film"
+  }
+]

@@ -1,0 +1,32 @@
+---
+import { site } from '../data/site';
+---
+
+<!-- Desktop: vertical list, sticky in the left column. -->
+<nav aria-label="Sections" class="hidden lg:block">
+  <ul class="sticky top-28 flex flex-col gap-2 text-sm">
+    {
+      site.sections.map((section) => (
+        <li>
+          <a
+            href={`#${section.id}`}
+            data-nav-link={section.id}
+            class="group flex items-center gap-2 text-muted transition-colors duration-150 hover:text-fg aria-[current=true]:text-fg"
+          >
+            <span
+              aria-hidden="true"
+              class="size-1.5 rounded-full bg-current opacity-0 transition-opacity duration-150 group-aria-[current=true]:opacity-100"
+            />
+            {section.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<script>
+  import { initSectionNav } from '../scripts/nav';
+
+  initSectionNav();
+</script>

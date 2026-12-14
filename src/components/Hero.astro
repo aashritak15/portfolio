@@ -1,0 +1,24 @@
+---
+import { site } from '../data/site';
+---
+
+<div class="px-4 pt-10 pb-16 sm:px-8 lg:px-11 lg:pt-16 lg:pb-24">
+  <div class="@container">
+    <!--
+      The real heading. Its text turns transparent once the canvas takes over and draws
+      the name as faint vertical bars that turn dusty blue under the cursor.
+    -->
+    <h1 data-wordmark class="wordmark relative text-wordmark-letter select-none data-enhanced:text-transparent">
+      {site.name}
+      <canvas data-wordmark-canvas aria-hidden="true" class="absolute left-0 w-full touch-pan-y"></canvas>
+    </h1>
+  </div>
+</div>
+
+<script>
+  import { initWordmark } from '../scripts/wordmark';
+
+  const heading = document.querySelector<HTMLElement>('[data-wordmark]');
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-wordmark-canvas]');
+  if (heading && canvas) initWordmark(heading, canvas);
+</script>

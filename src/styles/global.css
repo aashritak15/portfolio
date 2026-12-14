@@ -1,0 +1,142 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource/instrument-serif/400.css';
+
+/* Class-based dark mode (Tailwind v4 equivalent of darkMode: "class"). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --bg: #f3f3f1;
+  --fg: #1a1a18;
+  --muted: #6b6a64; /* ~4.9:1 on --bg */
+  --rule: #dededa;
+
+  /*
+   * Wordmark: thin vertical bars, deliberately faint (decorative; the name is also the
+   * <h1> text, the page title, and in About).
+   */
+  --wordmark-field: #eaeae7; /* bars outside the letters */
+  --wordmark-letter: #d6d6d3; /* bars inside the letters */
+  /* Hover blues, Day: muted and dusty. */
+  --wordmark-1: #b7c9db;
+  --wordmark-2: #a4bad1;
+  --wordmark-3: #9ab0c6;
+  --wordmark-4: #c4d3e2;
+  --wordmark-5: #8ea6bf;
+
+  /* Motion tokens. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #0e0e0d;
+  --fg: #edece8;
+  --muted: #8e8d86; /* ~5.8:1 on --bg */
+  --rule: #262624;
+
+  --wordmark-field: #191918;
+  --wordmark-letter: #2a2a28;
+  /* Hover blues, Night: muted and dusty. */
+  --wordmark-1: #4b6178;
+  --wordmark-2: #5a7390;
+  --wordmark-3: #40586f;
+  --wordmark-4: #6a829c;
+  --wordmark-5: #52697f;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-wordmark-letter: var(--wordmark-letter);
+
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+  /* Wordmark only. Loaded from Google Fonts in Base.astro, subset to the name's glyphs. */
+  --font-display: 'Bricolage Grotesque', 'Arial Black', ui-sans-serif, system-ui, sans-serif;
+}
+
+/*
+ * Wordmark sizing. "Aashrita" in Bricolage Grotesque 800 at -0.03em tracking measures
+ * ~3.59em wide (advance widths from the font file), so 100cqi / 3.66 fills ~98% of the
+ * hero's inline size. Re-measure if the name, weight, or tracking changes.
+ */
+@utility wordmark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-optical-sizing: auto; /* opsz axis tops out at 96: the display cut */
+  font-size: calc(100cqi / 3.66);
+  letter-spacing: -0.03em;
+  line-height: 0.8;
+  white-space: nowrap;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--bg);
+    font-family: var(--font-sans);
+  }
+
+  ::selection {
+    background-color: var(--wordmark-3);
+    color: var(--fg);
+  }
+
+  /* --fg, not a wordmark blue: those are too faint to be a visible focus ring. */
+  :focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+/* Day/Night crossfade. theme.ts adds this class for one fade only (300ms, matches THEME_FADE_MS). */
+html.theme-fading,
+html.theme-fading *,
+html.theme-fading *::before,
+html.theme-fading *::after {
+  transition-property: background-color, color, border-color, text-decoration-color, opacity;
+  transition-duration: 300ms;
+  transition-timing-function: ease;
+}
+
+/* Work hover preview (desktop pointer only; see hover-preview.ts). */
+.work-preview-card {
+  opacity: 0;
+  transform: scale(0.97);
+  transform-origin: top left;
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+}
+
+.work-preview-card[data-visible] {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Keep the fade, drop the scale. */
+  .work-preview-card {
+    transform: none;
+    transition: opacity 150ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

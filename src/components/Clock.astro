@@ -1,0 +1,11 @@
+<p class="text-xs text-muted">
+  <time data-clock class="inline-block min-w-[10.5ch] tabular-nums">--:--:-- --</time>
+  <span aria-hidden="true">·</span> Los Angeles
+</p>
+
+<script>
+  import { startClock } from '../scripts/clock';
+
+  const el = document.querySelector<HTMLTimeElement>('time[data-clock]');
+  if (el) startClock(el);
+</script>

@@ -1,0 +1,42 @@
+---
+import { site } from '../data/site';
+import Section from './Section.astro';
+---
+
+<Section id="contact" title="Contact">
+  <p class="mb-6 max-w-prose text-base leading-relaxed">
+    I'd love to hear from you, whether it's about an internship, a project, or just to say hi.
+  </p>
+  <p class="mb-10">
+    <a
+      href={`mailto:${site.email}`}
+      class="text-lg underline decoration-rule underline-offset-4 transition-colors duration-150 hover:decoration-current sm:text-xl"
+    >
+      {site.email}
+    </a>
+  </p>
+  <ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+    {
+      site.socials.map((social) =>
+        social.href ? (
+          <li>
+            <a
+              href={social.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="underline decoration-rule underline-offset-4 transition-colors duration-150 hover:decoration-current"
+            >
+              {social.label}
+              <span aria-hidden="true">↗</span>
+              <span class="sr-only">(opens in a new tab)</span>
+            </a>
+          </li>
+        ) : (
+          <li class="text-muted">
+            {social.label} <span class="text-xs">(TODO)</span>
+          </li>
+        ),
+      )
+    }
+  </ul>
+</Section>

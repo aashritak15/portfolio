@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import About from '../components/About.astro';
+import Contact from '../components/Contact.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import MobileNav from '../components/MobileNav.astro';
+import Quotes from '../components/Quotes.astro';
+import SideNav from '../components/SideNav.astro';
+import Work from '../components/Work.astro';
+---
+
+<Base>
+  <Header />
+  <main>
+    <Hero />
+    <MobileNav />
+    <div class="px-4 pb-24 sm:px-8 lg:grid lg:grid-cols-[184px_minmax(0,1fr)] lg:gap-x-11 lg:px-11 lg:pb-40">
+      <SideNav />
+      <div class="max-w-3xl pt-12 lg:pt-0">
+        <About />
+        <Work />
+        <Quotes />
+        <Contact />
+      </div>
+    </div>
+  </main>
+</Base>

@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import Section from './Section.astro';
+
+const quotes = await getCollection('quotes');
+---
+
+<Section id="quotes" title="Quotes">
+  <ul class="space-y-12">
+    {
+      quotes.map(({ data }) => (
+        <li>
+          <figure class="max-w-3xl">
+            <blockquote class="font-serif text-3xl leading-tight text-balance sm:text-4xl">
+              <p>“{data.text}”</p>
+            </blockquote>
+            <figcaption class="mt-4 text-xs tracking-[0.08em] text-muted uppercase">
+              {data.author}
+              {data.source && <span class="normal-case tracking-normal">, <cite>{data.source}</cite></span>}
+            </figcaption>
+          </figure>
+        </li>
+      ))
+    }
+  </ul>
+</Section>

@@ -1,0 +1,33 @@
+---
+/*
+ * Active/inactive styling comes from the `.dark` class on <html> (set before paint),
+ * so the toggle never shows the wrong state on load. aria-pressed is synced by JS.
+ */
+const options = [
+  { value: 'light', label: 'Day', active: 'text-fg dark:text-muted', dot: 'opacity-100 dark:opacity-0' },
+  { value: 'dark', label: 'Night', active: 'text-muted dark:text-fg', dot: 'opacity-0 dark:opacity-100' },
+] as const;
+---
+
+<div data-theme-toggle role="group" aria-label="Color theme" class="flex flex-col items-end text-xs leading-5">
+  {
+    options.map((option) => (
+      <button
+        type="button"
+        data-theme-option={option.value}
+        aria-pressed="false"
+        class:list={['flex cursor-pointer items-center gap-1.5 hover:text-fg', option.active]}
+      >
+        <span aria-hidden="true" class:list={['size-1.5 rounded-full bg-current', option.dot]} />
+        {option.label}
+      </button>
+    ))
+  }
+</div>
+
+<script>
+  import { initThemeToggle } from '../scripts/theme';
+
+  const root = document.querySelector<HTMLElement>('[data-theme-toggle]');
+  if (root) initThemeToggle(root);
+</script>
