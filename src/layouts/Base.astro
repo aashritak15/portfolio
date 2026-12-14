@@ -10,8 +10,6 @@ interface Props {
 }
 
 const { title = site.name, description = site.description } = Astro.props;
-
-const wordmarkFontCss = `https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&text=${encodeURIComponent(site.name)}&display=swap`;
 ---
 
 <!doctype html>
@@ -25,21 +23,6 @@ const wordmarkFontCss = `https://fonts.googleapis.com/css2?family=Bricolage+Grot
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" href={serifWoff2} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={interWoff2} as="font" type="font/woff2" crossorigin />
-
-    <!--
-      Wordmark font: Bricolage Grotesque 800 from Google Fonts. `text=Aashrita` subsets the
-      file to just those glyphs (a few KB). Loaded non-blocking; the wordmark's box is sized
-      in container units, so the font swap causes no layout shift.
-    -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href={wordmarkFontCss}
-      media="print"
-      onload={"this.media='all'"}
-    />
-    <noscript><link rel="stylesheet" href={wordmarkFontCss} /></noscript>
 
     <!-- Runs before first paint so the page never flashes the wrong theme. -->
     <script is:inline>

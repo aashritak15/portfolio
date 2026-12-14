@@ -21,7 +21,12 @@ const hasPreviews = entries.some((entry) => entry.data.image);
   hasPreviews && (
     <div data-work-preview aria-hidden="true" class="pointer-events-none fixed top-0 left-0 z-50">
       <div class="work-preview-card w-60 overflow-hidden rounded-md shadow-lg">
-        <img alt="" width="240" decoding="async" class="block h-auto w-full" />
+        <img
+          alt=""
+          width="240"
+          decoding="async"
+          class="block h-auto w-full rounded-md outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
+        />
       </div>
     </div>
   )

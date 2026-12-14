@@ -16,7 +16,11 @@ const options = [
         type="button"
         data-theme-option={option.value}
         aria-pressed="false"
-        class:list={['flex cursor-pointer items-center gap-1.5 hover:text-fg', option.active]}
+        class:list={[
+          'flex cursor-pointer items-center gap-1.5 [-webkit-tap-highlight-color:transparent]',
+          'transition-[color,scale] duration-150 ease-out hover:text-fg motion-safe:enabled:active:scale-[0.96]',
+          option.active,
+        ]}
       >
         <span aria-hidden="true" class:list={['size-1.5 rounded-full bg-current', option.dot]} />
         {option.label}

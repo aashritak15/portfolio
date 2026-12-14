@@ -11,11 +11,11 @@ import { site } from '../data/site';
           <a
             href={`#${section.id}`}
             data-nav-link={section.id}
-            class="group flex items-center gap-1.5 py-3 whitespace-nowrap text-muted hover:text-fg aria-[current=true]:text-fg"
+            class="group flex items-center gap-1.5 py-3 whitespace-nowrap text-muted transition-colors duration-150 hover:text-fg aria-[current=true]:text-fg"
           >
             <span
               aria-hidden="true"
-              class="size-1.5 rounded-full bg-current opacity-0 group-aria-[current=true]:opacity-100"
+              class="size-1.5 rounded-full bg-current opacity-0 transition-opacity duration-150 group-aria-[current=true]:opacity-100"
             />
             {section.label}
           </a>

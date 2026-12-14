@@ -56,21 +56,19 @@
 
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
-  /* Wordmark only. Loaded from Google Fonts in Base.astro, subset to the name's glyphs. */
-  --font-display: 'Bricolage Grotesque', 'Arial Black', ui-sans-serif, system-ui, sans-serif;
 }
 
 /*
- * Wordmark sizing. "Aashrita" in Bricolage Grotesque 800 at -0.03em tracking measures
- * ~3.59em wide (advance widths from the font file), so 100cqi / 3.66 fills ~98% of the
- * hero's inline size. Re-measure if the name, weight, or tracking changes.
+ * Wordmark sizing. "Aashrita" in Instrument Serif at -0.01em tracking measures ~2.75em wide
+ * (advance widths from the font file), so 100cqi / 3.5 fills ~79% of the hero's inline
+ * size. Tighter tracking makes "Aa" and "ri" overlap. All ink sits inside the 0.8 line box.
+ * Re-measure if the name, font, or tracking changes.
  */
 @utility wordmark {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-optical-sizing: auto; /* opsz axis tops out at 96: the display cut */
-  font-size: calc(100cqi / 3.66);
-  letter-spacing: -0.03em;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: calc(100cqi / 3.5);
+  letter-spacing: -0.01em;
   line-height: 0.8;
   white-space: nowrap;
 }
@@ -117,19 +115,25 @@ html.theme-fading *::after {
   opacity: 0;
   transform: scale(0.97);
   transform-origin: top left;
+  /* Exit: shorter than the enter. */
   transition:
-    opacity 200ms var(--ease-out),
-    transform 200ms var(--ease-out);
+    opacity 150ms var(--ease-out),
+    transform 150ms var(--ease-out);
 }
 
 .work-preview-card[data-visible] {
   opacity: 1;
   transform: scale(1);
+  /* Enter. */
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
   /* Keep the fade, drop the scale. */
-  .work-preview-card {
+  .work-preview-card,
+  .work-preview-card[data-visible] {
     transform: none;
     transition: opacity 150ms ease;
   }

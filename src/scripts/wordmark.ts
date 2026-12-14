@@ -10,8 +10,11 @@ const SEGMENT = 4;
 const FADE_MS = 600;
 /** How much per-segment noise breaks up the brush edge (0 = clean circle). */
 const EDGE_NOISE = 0.55;
-/** Extra canvas height above and below the line box, as a fraction of font size, so glyphs never clip. */
-const BLEED_EM = 0.1;
+/**
+ * Padding around the letters' ink on all four sides, as a fraction of font size. The
+ * background stripes fade out across this padding, so the canvas has no visible edge.
+ */
+const PAD_EM = 0.08;
 
 /** Deterministic 0–1 noise per index. */
 function hash(i: number): number {
@@ -54,6 +57,7 @@ export function initWordmark(heading: HTMLElement, canvas: HTMLCanvasElement): v
 
   // Grid state, rebuilt on resize and font load.
   let dpr = 1;
+  let pad = 0;
   let radius = 40;
   let cols = 0;
   let rows = 0;
@@ -91,10 +95,30 @@ export function initWordmark(heading: HTMLElement, canvas: HTMLCanvasElement): v
     target.drawImage(layer, 0, 0);
   }
 
+  /** Multiplies `target`'s alpha by a ramp from 0 at both ends to 1 at `fade` px in. */
+  function fadeEdges(target: CanvasRenderingContext2D, horizontal: boolean, fade: number): void {
+    const { width: w, height: h } = target.canvas;
+    const length = horizontal ? w : h;
+    if (fade <= 0 || length <= 0) return;
+    const stop = Math.min(0.5, fade / length);
+    const gradient = horizontal ? target.createLinearGradient(0, 0, w, 0) : target.createLinearGradient(0, 0, 0, h);
+    gradient.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    gradient.addColorStop(stop, '#000');
+    gradient.addColorStop(1 - stop, '#000');
+    gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    target.globalCompositeOperation = 'destination-in';
+    target.fillStyle = gradient;
+    target.fillRect(0, 0, w, h);
+    target.globalCompositeOperation = 'source-over';
+  }
+
   function renderBase(): void {
     const { width: w, height: h } = base;
     baseCtx.clearRect(0, 0, w, h);
+    // Background stripes, faded out softly on all four edges. Letters are not faded.
     fillBars(baseCtx, rgbToCss(field));
+    fadeEdges(baseCtx, true, pad * dpr);
+    fadeEdges(baseCtx, false, pad * dpr);
     layerCtx.clearRect(0, 0, w, h);
     fillBars(layerCtx, rgbToCss(letter));
     compositeLetters(baseCtx);
@@ -103,11 +127,28 @@ export function initWordmark(heading: HTMLElement, canvas: HTMLCanvasElement): v
   function build(): void {
     const styles = getComputedStyle(heading);
     const fontSize = Number.parseFloat(styles.fontSize);
-    const bleed = Math.ceil(fontSize * BLEED_EM);
-    const cssW = heading.clientWidth;
     const lineH = heading.clientHeight;
-    const cssH = lineH + bleed * 2;
-    if (cssW === 0 || lineH === 0) return;
+    if (heading.clientWidth === 0 || lineH === 0) return;
+    const text = heading.textContent?.trim() ?? '';
+    const letterSpacing = Number.parseFloat(styles.letterSpacing) || 0;
+
+    /** Sets the wordmark font on the mask context at `scale` (1 = CSS px, dpr = device px). */
+    const setFont = (scale: number): void => {
+      maskCtx.font = `${styles.fontWeight} ${fontSize * scale}px ${styles.fontFamily}`;
+      if ('letterSpacing' in maskCtx) maskCtx.letterSpacing = `${letterSpacing * scale}px`;
+      maskCtx.textBaseline = 'alphabetic';
+    };
+
+    // Measure in CSS px. The DOM baseline sits where the font's line box is centered in the
+    // line height; the canvas then hugs the actual ink, with equal padding on all sides.
+    setFont(1);
+    const m = maskCtx.measureText(text);
+    const baseline = (lineH - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
+    pad = Math.round(fontSize * PAD_EM);
+    const left = Math.floor(-m.actualBoundingBoxLeft) - pad;
+    const top = Math.floor(baseline - m.actualBoundingBoxAscent) - pad;
+    const cssW = Math.ceil(m.actualBoundingBoxRight) + pad - left;
+    const cssH = Math.ceil(baseline + m.actualBoundingBoxDescent) + pad - top;
 
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = Math.round(cssW * dpr);
@@ -116,25 +157,21 @@ export function initWordmark(heading: HTMLElement, canvas: HTMLCanvasElement): v
       c.width = w;
       c.height = h;
     }
-    canvas.style.top = `${-bleed}px`;
-    canvas.style.height = `${cssH}px`;
+    Object.assign(canvas.style, {
+      left: `${left}px`,
+      top: `${top}px`,
+      width: `${cssW}px`,
+      height: `${cssH}px`,
+    });
 
-    // Draw the name exactly where the DOM text sits.
+    // Draw the name exactly where the DOM text sits (setting the size resets the context).
+    setFont(dpr);
     maskCtx.clearRect(0, 0, w, h);
-    maskCtx.font = `${styles.fontWeight} ${fontSize * dpr}px ${styles.fontFamily}`;
-    if ('letterSpacing' in maskCtx) {
-      maskCtx.letterSpacing = `${(Number.parseFloat(styles.letterSpacing) || 0) * dpr}px`;
-    }
-    maskCtx.textBaseline = 'alphabetic';
     maskCtx.fillStyle = '#000';
-    const text = heading.textContent?.trim() ?? '';
-    const metrics = maskCtx.measureText(text);
-    const ascent = metrics.fontBoundingBoxAscent;
-    const descent = metrics.fontBoundingBoxDescent;
-    maskCtx.fillText(text, 0, bleed * dpr + (lineH * dpr - (ascent + descent)) / 2 + ascent);
+    maskCtx.fillText(text, -left * dpr, (baseline - top) * dpr);
 
     // Segment grid: one column per bar. Downscaling the mask gives each segment's coverage.
-    radius = brushRadius(cssW);
+    radius = brushRadius(heading.clientWidth);
     cols = Math.ceil(cssW / PITCH);
     rows = Math.ceil(cssH / SEGMENT);
     const sample = document.createElement('canvas');
